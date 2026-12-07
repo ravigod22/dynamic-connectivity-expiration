@@ -7,7 +7,6 @@ Identification* (UNI, Computer Science). Documentation below is in Spanish.
 Implementación y experimentos de la tesis *Estructuras de datos dinámicas para
 conectividad en línea con expiración heterogénea aplicadas a la identificación
 de redes de fraude* (UNI, Ciencia de la Computación).
-de redes de fraude* (UNI, Ciencia de la Computación).
 
 ## Modelo
 
