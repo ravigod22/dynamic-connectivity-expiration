@@ -29,7 +29,7 @@ Todas las estructuras cumplen el concepto `tce::Structure` (`include/tce/common.
 |---|---|---|
 | `include/tce/lct_msf.hpp` | LCT sobre el bosque generador máximo por expiración, con agregados en subárboles virtuales | Validada |
 | `include/tce/oracle.hpp` | Oráculo BFS sobre el grafo vigente | Referencia |
-| `include/tce/poec_exp.hpp` | POEC-exp: OEC-Forest (Song et al. 2024) con etiqueta = expiración; RIESGO bajo demanda O(|C|) | Validada |
+| `include/tce/poec_exp.hpp` | POEC-exp: OEC-Forest (Song et al. 2024) con etiqueta = expiración; RIESGO bajo demanda, lineal en el tamaño de la componente | Validada |
 | — | Adaptadores BIC (A1–A4), D-Tree, HDT | Pendiente |
 
 ## Compilar y probar

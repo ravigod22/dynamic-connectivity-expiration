@@ -4,7 +4,10 @@ DBGFLAGS := -std=c++20 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-om
 INC      := -Iinclude
 HDRS     := $(wildcard include/tce/*.hpp)
 
-all: build/stress
+all: build/stress build/bench
+
+build/bench: bench/bench.cpp $(HDRS) | build
+	$(CXX) $(CXXFLAGS) -march=native $(INC) $< -o $@
 
 build/stress: tests/stress.cpp $(HDRS) | build
 	$(CXX) $(CXXFLAGS) $(INC) $< -o $@

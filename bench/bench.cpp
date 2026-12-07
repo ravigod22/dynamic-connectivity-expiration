@@ -1,0 +1,127 @@
+// Driver de experimentos. Ejecuta una carga sobre una estructura y escribe una
+// fila CSV con throughput, latencias por operación, memoria pico, tamaño de
+// componente observado en RIESGO y un checksum de respuestas (dos estructuras
+// exactas deben dar el mismo checksum sobre la misma carga).
+//
+// Uso:
+//   bench <lct|poec|oracle> synth [clave=valor ...] [--latency] [--header]
+//   bench <lct|poec|oracle> file <ruta> [--latency] [--header]
+//
+// Sin --latency se mide solo el tiempo total (throughput, sin sobrecosto de
+// relojes por operación). Con --latency se cronometra cada operación.
+#include <sys/resource.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "tce/events.hpp"
+#include "tce/lct_msf.hpp"
+#include "tce/oracle.hpp"
+#include "tce/poec_exp.hpp"
+#include "tce/synth.hpp"
+
+using namespace tce;
+using Clock = std::chrono::steady_clock;
+
+namespace {
+
+struct Stats {
+    double seconds = 0;
+    uint64_t checksum = 0;
+    std::vector<uint32_t> lat[5];  // ns por tipo de operación
+    std::vector<int64_t> comp;     // cuentas en la componente, por RIESGO
+};
+
+double pct(std::vector<uint32_t>& v, double p) {
+    if (v.empty()) return 0;
+    size_t k = static_cast<size_t>(p * static_cast<double>(v.size() - 1));
+    std::nth_element(v.begin(), v.begin() + static_cast<long>(k), v.end());
+    return v[k];
+}
+int64_t pct64(std::vector<int64_t>& v, double p) {
+    if (v.empty()) return 0;
+    size_t k = static_cast<size_t>(p * static_cast<double>(v.size() - 1));
+    std::nth_element(v.begin(), v.begin() + static_cast<long>(k), v.end());
+    return v[k];
+}
+
+template <class S>
+Stats run(const Workload& w, bool latency) {
+    Stats st;
+    S s(w.is_account);
+    if (!latency) {
+        auto t0 = Clock::now();
+        for (const Event& e : w.events) apply(s, e, st.checksum);
+        st.seconds = std::chrono::duration<double>(Clock::now() - t0).count();
+        return st;
+    }
+    for (auto& l : st.lat) l.reserve(w.events.size() / 4);
+    auto t0 = Clock::now();
+    for (const Event& e : w.events) {
+        auto a = Clock::now();
+        if (e.op == Op::Risk) {
+            Risk r = s.risk(e.a);
+            st.checksum = st.checksum * 1000003 + static_cast<uint64_t>(r.accounts) * 7919 + static_cast<uint64_t>(r.marked);
+            st.comp.push_back(r.accounts);
+        } else {
+            apply(s, e, st.checksum);
+        }
+        auto b = Clock::now();
+        st.lat[static_cast<int>(e.op)].push_back(
+            static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(b - a).count()));
+    }
+    st.seconds = std::chrono::duration<double>(Clock::now() - t0).count();
+    return st;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 3) {
+        std::fprintf(stderr, "uso: bench <lct|poec|oracle> synth [k=v ...] | file <ruta>  [--latency] [--header]\n");
+        return 2;
+    }
+    std::string which = argv[1], src = argv[2];
+    bool latency = false, header = false;
+    SynthParams P;
+    std::string path;
+    for (int i = 3; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a == "--latency") latency = true;
+        else if (a == "--header") header = true;
+        else if (src == "file" && path.empty()) path = a;
+        else P.set(a);
+    }
+    auto g0 = Clock::now();
+    Workload w = src == "file" ? load(path) : generate(P);
+    double gen_s = std::chrono::duration<double>(Clock::now() - g0).count();
+
+    Stats st;
+    if (which == "lct") st = run<LctMsf>(w, latency);
+    else if (which == "poec") st = run<PoecExp>(w, latency);
+    else if (which == "oracle") st = run<Oracle>(w, latency);
+    else { std::fprintf(stderr, "estructura desconocida\n"); return 2; }
+
+    rusage ru{};
+    getrusage(RUSAGE_SELF, &ru);
+    size_t nops = 0;
+    for (const Event& e : w.events) nops += e.op != Op::Advance;
+
+    if (header)
+        std::printf("estructura,carga,vertices,eventos,ops,seg,mops_s,"
+                    "ins_p50,ins_p95,ins_p99,con_p50,con_p95,con_p99,risk_p50,risk_p95,risk_p99,"
+                    "comp_p50,comp_p99,comp_max,rss_mb,checksum,gen_seg\n");
+    std::printf("%s,\"%s\",%zu,%zu,%zu,%.4f,%.3f,", which.c_str(), w.name.c_str(), w.is_account.size(),
+                w.events.size(), nops, st.seconds, nops / st.seconds / 1e6);
+    for (int op : {1, 3, 4})
+        std::printf("%.0f,%.0f,%.0f,", pct(st.lat[op], .5), pct(st.lat[op], .95), pct(st.lat[op], .99));
+    int64_t cmax = st.comp.empty() ? 0 : *std::max_element(st.comp.begin(), st.comp.end());
+    std::printf("%lld,%lld,%lld,", static_cast<long long>(pct64(st.comp, .5)),
+                static_cast<long long>(pct64(st.comp, .99)), static_cast<long long>(cmax));
+    std::printf("%.1f,%016llx,%.2f\n", ru.ru_maxrss / 1024.0, static_cast<unsigned long long>(st.checksum), gen_s);
+    return 0;
+}
