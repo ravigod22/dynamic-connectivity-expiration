@@ -55,6 +55,7 @@ struct SynthParams {
     double p_mark_other = 0.01;
     double mark_delay_days = 20;
     double q_conn = 0.2;
+    double q_risk = 1.0;           // probabilidad de consultar RIESGO en cada solicitud
     uint64_t seed = 1;
 
     // Lee "clave=valor" (p. ej. accounts=50000 uniform_ttl_days=90).
@@ -67,7 +68,7 @@ struct SynthParams {
             {"accounts", 0}, {"days", 1}, {"apps_per_day", 2}, {"p_new", 3}, {"uniform_ttl_days", 4},
             {"rings", 5}, {"ring_size", 6}, {"ring_attrs", 7}, {"p_ring_attr", 8}, {"p_mark_ring", 9},
             {"p_mark_other", 10}, {"mark_delay_days", 11}, {"q_conn", 12}, {"seed", 13}, {"zipf_scale", 14},
-            {"p_keep", 15}, {"pool_scale", 16}};
+            {"p_keep", 15}, {"pool_scale", 16}, {"q_risk", 17}};
         auto it = idx.find(k);
         if (it == idx.end()) throw std::runtime_error("parámetro desconocido: " + k);
         switch (it->second) {
@@ -88,6 +89,7 @@ struct SynthParams {
             case 14: for (auto& t : types) t.zipf_s *= v; break;  // intensidad de hubs
             case 15: p_keep = v; break;
             case 16: pool_scale = v; break;
+            case 17: q_risk = v; break;
         }
     }
     std::string describe() const {
@@ -95,7 +97,7 @@ struct SynthParams {
         o << "acc=" << accounts << " days=" << days << " apd=" << apps_per_day
           << " ttl=" << (uniform_ttl_days > 0 ? "unif" + std::to_string(int(uniform_ttl_days)) : "het")
           << " zipf=" << types[0].zipf_s << "/" << types[1].zipf_s << "/" << types[2].zipf_s
-          << " keep=" << p_keep << " pool=" << pool_scale << " rings=" << rings << "x" << ring_size << " seed=" << seed;
+          << " qr=" << q_risk << " keep=" << p_keep << " pool=" << pool_scale << " rings=" << rings << "x" << ring_size << " seed=" << seed;
         return o.str();
     }
 };
@@ -207,7 +209,7 @@ inline Workload generate(const SynthParams& P) {
             }
             w.events.push_back({Op::Insert, a, attr, now + ttl(j)});
         }
-        w.events.push_back({Op::Risk, a, 0, 0});
+        if (P.q_risk >= 1 || unif() < P.q_risk) w.events.push_back({Op::Risk, a, 0, 0});
         if (unif() < P.q_conn && seen.size() > 1) {
             Vertex b = seen[std::uniform_int_distribution<size_t>(0, seen.size() - 1)(rng)];
             w.events.push_back({Op::Connected, a, b, 0});

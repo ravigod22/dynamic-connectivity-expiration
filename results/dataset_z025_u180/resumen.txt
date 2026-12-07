@@ -1,0 +1,12 @@
+carga: synth acc=100000 days=365 apd=3000 ttl=unif180 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1
+vertices: 1301800 (cuentas 100000)
+tipo telefono: vertices 500600, inserciones 1096126, ttl 180 dias
+tipo dispositivo: vertices 400600, inserciones 1096126, ttl 180 dias
+tipo direccion: vertices 300600, inserciones 1096126, ttl 180 dias
+eventos advance: 1099201
+eventos insert: 3288378
+eventos mark: 3075
+eventos connected: 218786
+eventos risk: 1096126
+cuentas con solicitud: 100000
+cuentas de anillo: 3000, marcadas: 3075

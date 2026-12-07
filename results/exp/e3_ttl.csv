@@ -1,0 +1,33 @@
+exp,param,seed,modo,estructura,carga,vertices,eventos,ops,seg,mops_s,ins_p50,ins_p95,ins_p99,con_p50,con_p95,con_p99,risk_p50,risk_p95,risk_p99,comp_p50,comp_p99,comp_max,rss_mb,checksum,gen_seg
+E3,ttl=het,1,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.9344,1.171,0,0,0,0,0,0,0,0,0,0,0,0,375.8,3efd555407d515b8,0.46
+E3,ttl=het,1,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,7.1351,0.646,0,0,0,0,0,0,0,0,0,0,0,0,212.7,3efd555407d515b8,0.41
+E3,ttl=het,2,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,3.9021,1.178,0,0,0,0,0,0,0,0,0,0,0,0,375.4,829c53d212210c5c,0.41
+E3,ttl=het,2,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,7.1658,0.641,0,0,0,0,0,0,0,0,0,0,0,0,212.7,829c53d212210c5c,0.41
+E3,ttl=het,3,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,3.8308,1.201,0,0,0,0,0,0,0,0,0,0,0,0,375.6,efe53c46eafdecbe,0.41
+E3,ttl=het,3,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,4.9922,0.922,0,0,0,0,0,0,0,0,0,0,0,0,212.7,efe53c46eafdecbe,0.40
+E3,ttl=het,1,lat,lct,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,4.1156,1.119,677,1689,2762,352,1756,2689,76,139,168,2,1573,4599,422.2,3efd555407d515b8,0.41
+E3,ttl=het,1,lat,poec,"synth acc=100000 days=365 apd=3000 ttl=het zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,7.6430,0.603,145,502,793,257,647,909,588,19091,154294,2,1573,4599,227.2,3efd555407d515b8,0.40
+E3,ttl=30,1,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.2684,1.409,0,0,0,0,0,0,0,0,0,0,0,0,358.3,265a76fd09826ecd,0.41
+E3,ttl=30,1,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,0.8710,5.288,0,0,0,0,0,0,0,0,0,0,0,0,212.7,265a76fd09826ecd,0.40
+E3,ttl=30,2,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,3.2449,1.417,0,0,0,0,0,0,0,0,0,0,0,0,357.9,9dc5fd6174cc87d2,0.41
+E3,ttl=30,2,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,0.8491,5.413,0,0,0,0,0,0,0,0,0,0,0,0,212.7,9dc5fd6174cc87d2,0.40
+E3,ttl=30,3,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,3.2423,1.419,0,0,0,0,0,0,0,0,0,0,0,0,358.2,699665838da02856,0.40
+E3,ttl=30,3,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,0.8532,5.393,0,0,0,0,0,0,0,0,0,0,0,0,212.8,699665838da02856,0.40
+E3,ttl=30,1,lat,lct,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.5258,1.306,454,1157,1671,253,844,1309,84,149,365,1,15,99,412.8,265a76fd09826ecd,0.41
+E3,ttl=30,1,lat,poec,"synth acc=100000 days=365 apd=3000 ttl=unif30 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,1.2349,3.730,139,418,599,156,433,629,313,1192,2145,1,15,99,227.2,265a76fd09826ecd,0.40
+E3,ttl=90,1,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.2757,1.406,0,0,0,0,0,0,0,0,0,0,0,0,374.6,b068e9fcbf091a1f,0.41
+E3,ttl=90,1,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.1644,1.456,0,0,0,0,0,0,0,0,0,0,0,0,212.7,b068e9fcbf091a1f,0.40
+E3,ttl=90,2,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,3.2333,1.422,0,0,0,0,0,0,0,0,0,0,0,0,374.2,02f3d3c5b265087e,0.41
+E3,ttl=90,2,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,3.4145,1.346,0,0,0,0,0,0,0,0,0,0,0,0,212.7,02f3d3c5b265087e,0.41
+E3,ttl=90,3,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,3.2629,1.410,0,0,0,0,0,0,0,0,0,0,0,0,374.3,d2725421c31cd136,0.41
+E3,ttl=90,3,thr,poec,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,3.6949,1.245,0,0,0,0,0,0,0,0,0,0,0,0,212.7,d2725421c31cd136,0.41
+E3,ttl=90,1,lat,lct,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.5012,1.316,614,1766,2795,361,1772,2668,78,142,179,2,228,1487,421.0,b068e9fcbf091a1f,0.40
+E3,ttl=90,1,lat,poec,"synth acc=100000 days=365 apd=3000 ttl=unif90 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,3.5845,1.285,146,504,782,256,629,863,582,11421,33370,2,228,1487,227.1,b068e9fcbf091a1f,0.40
+E3,ttl=180,1,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif180 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,4.1244,1.117,0,0,0,0,0,0,0,0,0,0,0,0,402.9,287298fec424ac49,0.41
+E3,ttl=180,1,thr,poec,TIMEOUT>300s
+E3,ttl=180,2,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif180 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=2",1301800,5693088,4596374,4.0064,1.147,0,0,0,0,0,0,0,0,0,0,0,0,402.5,40175f5c34e5447d,0.39
+E3,ttl=180,2,thr,poec,OMITIDO(timeout previo)
+E3,ttl=180,3,thr,lct,"synth acc=100000 days=365 apd=3000 ttl=unif180 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=3",1301800,5699382,4601362,4.0535,1.135,0,0,0,0,0,0,0,0,0,0,0,0,402.6,a41e345f939ee9bf,0.40
+E3,ttl=180,3,thr,poec,OMITIDO(timeout previo)
+E3,ttl=180,1,lat,lct,"synth acc=100000 days=365 apd=3000 ttl=unif180 zipf=0.15/0.2/0.25 qr=1 keep=0.9 pool=1 rings=200x15 seed=1",1301800,5705566,4606365,4.2774,1.077,649,3332,4553,696,3387,4310,77,140,168,6,57729,57874,424.9,287298fec424ac49,0.45
+E3,ttl=180,1,lat,poec,OMITIDO(timeout previo)
