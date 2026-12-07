@@ -49,21 +49,34 @@ public:
         }
     }
 
+    // 2 access por inserción (antes ~6-10): make_root(a) + access(b), y la
+    // prueba de conectividad, el mínimo del camino, el corte y el enlace
+    // reutilizan el mismo árbol auxiliar (idea tomada del OMST LC-Tree de
+    // Zhang et al., github.com/chaozhang-cs/lswc, adaptada a nodos-arista).
     void insert(Vertex u, Vertex v, Time exp) {
         if (exp <= now_ || u == v) return;
         int32_t a = u + 1, b = v + 1;
         make_root(a);
-        if (find_root(b) == a) {
-            // find_root dejó a b accedido; tras splay(b) su árbol auxiliar
-            // es exactamente el camino a..b.
-            splay(b);
-            int32_t m = mn_[b];
+        access(b);
+        splay(b);
+        splay(a);  // si están conectados, b queda debajo de a
+        if (p_[b]) {
+            // El árbol auxiliar de a es exactamente el camino a..b.
+            int32_t m = mn_[a];
             if (val_[m] >= exp) return;  // la nueva expira primero: descartar
-            remove_tree_edge(m);
+            detach_path_edge(m);         // parte el camino en a..eu | ev..b
+            splay(a);
+            splay(b);
         }
+        // a: raíz representada y raíz splay de su árbol (l_[a] == 0);
+        // b: raíz splay del árbol auxiliar raíz de su árbol.
         int32_t e = new_edge_node(a, b, exp);
-        link(a, e);
-        link(e, b);
+        r_[e] = a;  // e pasa a ser la nueva raíz representada, sobre a
+        p_[a] = e;
+        pull(e);
+        p_[e] = b;  // e cuelga de b como hijo virtual
+        virt_[b] += sum_[e];
+        pull(b);
         heap_.push({exp, e, gen_[e]});
     }
 
@@ -78,7 +91,14 @@ public:
 
     bool connected(Vertex u, Vertex v) {
         if (u == v) return true;
-        return find_root(u + 1) == find_root(v + 1);
+        // Tras access(x)+splay(x), x no tiene padre; access(y)+splay(y) en
+        // el mismo árbol lo deja debajo de y. En otro árbol, x no se toca.
+        int32_t x = u + 1, y = v + 1;
+        access(x);
+        splay(x);
+        access(y);
+        splay(y);
+        return p_[x] != 0;
     }
 
     Risk risk(Vertex u) {
@@ -143,8 +163,19 @@ private:
     }
 
     void remove_tree_edge(int32_t e) {
-        cut(eu_[e], e);
-        cut(e, ev_[e]);
+        make_root(eu_[e]);
+        access(ev_[e]);  // árbol auxiliar raíz = camino eu, e, ev
+        detach_path_edge(e);
+    }
+
+    // Precondición: e está en el árbol auxiliar raíz y ese árbol contiene a
+    // sus dos vecinos (un nodo-arista tiene grado 2, así que virt_[e] = 0).
+    void detach_path_edge(int32_t e) {
+        splay(e);
+        assert(virt_[e].acc == 0 && virt_[e].marked == 0 && l_[e] && r_[e]);
+        p_[l_[e]] = 0;
+        p_[r_[e]] = 0;
+        l_[e] = r_[e] = 0;
         ++gen_[e];  // invalida su entrada en el heap
         free_.push_back(e);
         --live_edges_;
@@ -227,36 +258,6 @@ private:
         access(x);
         splay(x);
         flip(x);
-    }
-    int32_t find_root(int32_t x) {
-        access(x);
-        splay(x);
-        while (true) {
-            push(x);
-            if (!l_[x]) break;
-            x = l_[x];
-        }
-        splay(x);
-        return x;
-    }
-    // Precondición: x e y en árboles distintos.
-    void link(int32_t x, int32_t y) {
-        make_root(x);
-        access(y);
-        splay(y);
-        p_[x] = y;
-        virt_[y] += sum_[x];
-        pull(y);
-    }
-    // Precondición: x e y adyacentes.
-    void cut(int32_t x, int32_t y) {
-        make_root(x);
-        access(y);
-        splay(y);
-        assert(l_[y] == x && !r_[x]);
-        l_[y] = 0;
-        p_[x] = 0;
-        pull(y);
     }
 };
 
