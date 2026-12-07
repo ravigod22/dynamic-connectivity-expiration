@@ -16,8 +16,7 @@ build:
 	mkdir -p build
 
 test: build/stress build/stress_dbg
-	./build/stress_dbg 3000 1 200
-	./build/stress 100000 1000000 300
+	for s in lct poec; do ./build/stress_dbg $$s 3000 1 200 && ./build/stress $$s 100000 1000000 300 || exit 1; done
 
 clean:
 	rm -rf build

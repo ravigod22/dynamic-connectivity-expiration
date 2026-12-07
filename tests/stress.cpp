@@ -2,7 +2,7 @@
 // sobre la estructura evaluada y el oráculo; cualquier discrepancia aborta
 // e imprime la semilla y la secuencia mínima para reproducirla.
 //
-// Uso: stress [casos=20000] [semilla_inicial=1] [ops_por_caso=300]
+// Uso: stress <lct|poec> [casos=20000] [semilla_inicial=1] [ops_por_caso=300]
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -11,6 +11,7 @@
 
 #include "tce/lct_msf.hpp"
 #include "tce/oracle.hpp"
+#include "tce/poec_exp.hpp"
 
 using namespace tce;
 
@@ -106,10 +107,8 @@ static std::vector<Ev> shrink(std::vector<Ev> evs, const std::vector<bool>& acc)
     return evs;
 }
 
-int main(int argc, char** argv) {
-    long cases = argc > 1 ? std::atol(argv[1]) : 20000;
-    uint64_t seed0 = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 1;
-    int ops = argc > 3 ? std::atoi(argv[3]) : 300;
+template <class S>
+static int stress(long cases, uint64_t seed0, int ops) {
     long total_ops = 0;
     for (long k = 0; k < cases; ++k) {
         uint64_t seed = seed0 + static_cast<uint64_t>(k);
@@ -119,13 +118,13 @@ int main(int argc, char** argv) {
         for (int v = 0; v < n; ++v) acc[static_cast<size_t>(v)] = rng() % 2;
         auto evs = gen_case(rng, n, ops);
         std::string msg;
-        long bad = run<LctMsf>(evs, acc, &msg);
+        long bad = run<S>(evs, acc, &msg);
         total_ops += static_cast<long>(evs.size());
         if (bad >= 0) {
             std::printf("FALLO semilla=%llu n=%d evento=%ld %s\n", static_cast<unsigned long long>(seed), n, bad,
                         msg.c_str());
             evs.resize(static_cast<size_t>(bad) + 1);
-            auto mini = shrink<LctMsf>(evs, acc);
+            auto mini = shrink<S>(evs, acc);
             std::printf("Secuencia mínima (%zu eventos):\n", mini.size());
             for (const Ev& e : mini) std::printf("  %s\n", show(e).c_str());
             return 1;
@@ -133,4 +132,16 @@ int main(int argc, char** argv) {
     }
     std::printf("OK: %ld casos, %ld eventos, 0 discrepancias\n", cases, total_ops);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    std::string which = argc > 1 ? argv[1] : "lct";
+    long cases = argc > 2 ? std::atol(argv[2]) : 20000;
+    uint64_t seed0 = argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 1;
+    int ops = argc > 4 ? std::atoi(argv[4]) : 300;
+    std::printf("[%s] ", which.c_str());
+    if (which == "lct") return stress<LctMsf>(cases, seed0, ops);
+    if (which == "poec") return stress<PoecExp>(cases, seed0, ops);
+    std::fprintf(stderr, "estructura desconocida: %s\n", which.c_str());
+    return 2;
 }

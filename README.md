@@ -29,18 +29,18 @@ Todas las estructuras cumplen el concepto `tce::Structure` (`include/tce/common.
 |---|---|---|
 | `include/tce/lct_msf.hpp` | LCT sobre el bosque generador máximo por expiración, con agregados en subárboles virtuales | Validada |
 | `include/tce/oracle.hpp` | Oráculo BFS sobre el grafo vigente | Referencia |
-| — | POEC-exp (OEC-Forest con etiqueta = expiración) | Pendiente |
+| `include/tce/poec_exp.hpp` | POEC-exp: OEC-Forest (Song et al. 2024) con etiqueta = expiración; RIESGO bajo demanda O(|C|) | Validada |
 | — | Adaptadores BIC (A1–A4), D-Tree, HDT | Pendiente |
 
 ## Compilar y probar
 
 ```bash
-make test          # sanitizers (ASan/UBSan) + 100k casos optimizados
+make test          # por estructura: sanitizers (ASan/UBSan) + 100k casos optimizados
 # o con CMake
 cmake -B build && cmake --build build && ctest --test-dir build
 ```
 
-`build/stress [casos] [semilla] [ops]` compara cada respuesta contra el oráculo
+`build/stress <lct|poec> [casos] [semilla] [ops]` compara cada respuesta contra el oráculo
 y, si falla, imprime la semilla y una secuencia mínima reproducible.
 
 Glosario: LCT = Link-Cut Tree; MSF = Maximum Spanning Forest; TTL = Time To
