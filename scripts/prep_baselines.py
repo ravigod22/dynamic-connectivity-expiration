@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Tablas de baselines para el capítulo de resultados.
+
+E6: error de BIC (precisión y recall de CONECTADOS) vs rango, con TTL heterogéneo.
+E7: throughput con TTL uniforme y tiempo en días (modelo exacto de BIC).
+E8: LCT, POEC, D-Tree y HDT en los regímenes de E2-E4 (throughput y P99 de RIESGO).
+Uso: prep_baselines.py <dir_resultados> <dir_Data_latex>
+"""
+import collections
+import csv
+import os
+import statistics as st
+import sys
+
+R, OUT = sys.argv[1], sys.argv[2]
+
+
+def load(path):
+    """(exp, param, estructura, modo) -> lista de filas (None si timeout)."""
+    out = collections.defaultdict(list)
+    if not os.path.exists(path):
+        return out
+    rd = csv.reader(open(path))
+    h = next(rd)
+    for r in rd:
+        out[(r[0], r[1], r[4], r[3])].append(dict(zip(h, r)) if len(r) >= len(h) - 1 else None)
+    return out
+
+
+def fmt(x, nd=2):
+    return f"{x:.{nd}f}"
+
+
+def write(name, lines):
+    with open(os.path.join(OUT, name), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+# ---------------- E8 ----------------
+LABEL = {"n=12500": "12.5k", "n=50000": "50k", "n=100000": "100k", "n=400000": "400k",
+         "ttl=30": "TTL 30", "ttl=90": "TTL 90", "ttl=180": "TTL 180", "ttl=het": "TTL het.",
+         "z=0": "$z=0$", "z=0.5": "$z=0.5$", "z=1": "$z=1$"}
+ROWS = [("E2", "n=12500"), ("E2", "n=100000"), ("E2", "n=400000"), ("E3", "ttl=30"), ("E3", "ttl=180"),
+        ("E4", "z=0"), ("E4", "z=0.5"), ("E4", "z=1")]
+FILES = {"E2": "e2_escala", "E3": "e3_ttl", "E4": "e4_hubs"}
+lines, csvrows = [], []
+for e, p in ROWS:
+    d = {}
+    for sub in ("exp", "exp_dtree", "exp_hdt"):
+        d.update({k: v for k, v in load(f"{R}/{sub}/{FILES[e]}.csv").items() if k[0] == e and k[1] == p})
+    cells, best = [], {}
+    for s in ("lct", "poec", "dtree", "hdt"):
+        v = d.get((e, p, s, "thr"), [])
+        ok = [x for x in v if x]
+        best[s] = st.median(float(x["mops_s"]) for x in ok) if ok else None
+        cells.append(fmt(best[s]) if ok else ("TO" if v else "--"))
+    top = max((x for x in best.values() if x), default=None)
+    cells = [f"\\textbf{{{c}}}" if best[s] == top else c for c, s in zip(cells, ("lct", "poec", "dtree", "hdt"))]
+    lat = []
+    for s in ("lct", "dtree", "hdt"):
+        v = [x for x in d.get((e, p, s, "lat"), []) if x]
+        lat.append(str(round(float(v[0]["risk_p99"]))) if v else "--")
+    lines.append(f"{LABEL[p]} & " + " & ".join(cells) + " & " + " & ".join(lat) + r" \\ \hline")
+    csvrows.append([e, p] + [best[s] for s in ("lct", "poec", "dtree", "hdt")])
+write("e8.tex", lines)
+
+# ---------------- E6 ----------------
+p6 = f"{R}/exp/e6_bic_error.csv"
+if os.path.exists(p6):
+    g = collections.defaultdict(list)
+    for r in csv.DictReader(open(p6)):
+        z = r["carga"].split("zipf=")[1].split()[0].split("/")[-1]
+        g[(int(r["rango"]), z)].append(r)
+    zs = sorted({z for _, z in g}, key=float)
+    lines = []
+    for rg in sorted({k for k, _ in g}):
+        cells = []
+        for z in zs:
+            v = g.get((rg, z), [])
+            if not v:
+                cells += ["--", "--"]
+                continue
+            cells += [fmt(st.median(float(x["precision"]) for x in v)), fmt(st.median(float(x["recall"]) for x in v))]
+        lines.append(f"{rg} & " + " & ".join(cells) + r" \\ \hline")
+    write("e6.tex", lines)
+    with open(os.path.join(OUT, "e6.dat"), "w") as f:  # para la figura
+        f.write("rango " + " ".join(f"p{z} r{z}" for z in zs) + "\n")
+        for rg in sorted({k for k, _ in g}):
+            vals = []
+            for z in zs:
+                v = g.get((rg, z), [])
+                vals += ([st.median(float(x["precision"]) for x in v), st.median(float(x["recall"]) for x in v)]
+                         if v else [float("nan")] * 2)
+            f.write(f"{rg} " + " ".join(f"{x:.4f}" for x in vals) + "\n")
+
+# ---------------- E7 ----------------
+p7 = f"{R}/exp/e7_uniforme.csv"
+if os.path.exists(p7):
+    g = collections.defaultdict(list)
+    for r in csv.reader(open(p7)):
+        if r[0] == "rango" or len(r) < 10:
+            continue
+        n = r[2].split("acc=")[1].split()[0]
+        g[(int(n), r[1])].append(float(r[7]))
+    lines = []
+    for n in sorted({k for k, _ in g}):
+        vals = {s: (st.median(g[(n, s)]) if g.get((n, s)) else None) for s in ("lct", "poec", "dtree", "bic")}
+        top = max(x for x in vals.values() if x)
+        cells = [("\\textbf{%s}" % fmt(v) if v == top else fmt(v)) if v else "TO" for v in vals.values()]
+        lines.append(f"{n // 1000}k & " + " & ".join(cells) + r" \\ \hline")
+    write("e7.tex", lines)
+print("ok")

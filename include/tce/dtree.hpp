@@ -1,4 +1,4 @@
-// D-Tree (Chen, Böhlen y Helmer, VLDB 2022): conectividad totalmente dinámica
+// D-Tree (Chen, Lachish, Helmer y Böhlen, PVLDB 2022): conectividad totalmente dinámica
 // con un árbol generador por componente, enraizado cerca de su centroide, y
 // búsqueda de arista de reemplazo por BFS sobre el lado pequeño.
 //

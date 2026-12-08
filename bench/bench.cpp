@@ -155,7 +155,8 @@ int main(int argc, char** argv) {
     if (header)
         std::printf("estructura,carga,vertices,eventos,ops,seg,mops_s,"
                     "ins_p50,ins_p95,ins_p99,con_p50,con_p95,con_p99,risk_p50,risk_p95,risk_p99,"
-                    "comp_p50,comp_p99,comp_max,rss_mb,checksum,gen_seg,est_mb\n");
+                    "comp_p50,comp_p99,comp_max,rss_mb,checksum,gen_seg,est_mb,"
+                    "risk_p999,risk_max,ins_p999,ins_max,adv_p99,adv_max\n");
     std::printf("%s,\"%s\",%zu,%zu,%zu,%.4f,%.3f,", which.c_str(), w.name.c_str(), w.is_account.size(),
                 w.events.size(), nops, st.seconds, nops / st.seconds / 1e6);
     for (int op : {1, 3, 4})
@@ -163,6 +164,11 @@ int main(int argc, char** argv) {
     int64_t cmax = st.comp.empty() ? 0 : *std::max_element(st.comp.begin(), st.comp.end());
     std::printf("%lld,%lld,%lld,", static_cast<long long>(pct64(st.comp, .5)),
                 static_cast<long long>(pct64(st.comp, .99)), static_cast<long long>(cmax));
-    std::printf("%.1f,%016llx,%.2f,%.1f\n", ru.ru_maxrss / 1024.0, static_cast<unsigned long long>(st.checksum), gen_s, st.mem_mb);
+    std::printf("%.1f,%016llx,%.2f,%.1f,", ru.ru_maxrss / 1024.0, static_cast<unsigned long long>(st.checksum), gen_s, st.mem_mb);
+    // Colas: p99.9 y máximo de RIESGO e INSERTAR; adv = un avance del reloj
+    // (incluye todos los vencimientos del instante: borrados en D-Tree/HDT).
+    auto mx = [](const std::vector<uint32_t>& v) { return v.empty() ? 0u : *std::max_element(v.begin(), v.end()); };
+    std::printf("%.0f,%u,%.0f,%u,%.0f,%u\n", pct(st.lat[4], .999), mx(st.lat[4]), pct(st.lat[1], .999), mx(st.lat[1]),
+                pct(st.lat[0], .99), mx(st.lat[0]));
     return 0;
 }
