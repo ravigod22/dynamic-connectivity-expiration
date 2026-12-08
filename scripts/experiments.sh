@@ -8,6 +8,8 @@ OUT=${1:-results/exp}
 CORE=${2:-2}
 TO=${3:-300}
 EXPS=${4:-"E1 E2 E3 E4 E5"}  # subconjunto de experimentos a correr
+STS=${STS:-"lct poec"}   # estructuras a medir (p. ej. STS=dtree para añadir solo D-Tree)
+BASE=${BASE:-1}           # 0: omite oráculo y "none" (ya medidos)
 want() { [[ " $EXPS " == *" $1 "* ]]; }
 make -s build/bench
 mkdir -p "$OUT"
@@ -29,7 +31,7 @@ run() {  # run <archivo> <exp> <param> <seed> <modo:thr|lat> <estructura> <args.
 # E1: exactitud. Las tres estructuras deben dar el mismo checksum.
 if want E1; then
 F=$OUT/e1_exactitud.csv; echo "$HDR" > "$F"
-for z in 0 0.25 0.5 1; do for s in 1 2 3; do for st in lct poec oracle; do
+for z in 0 0.25 0.5 1; do for s in 1 2 3; do for st in $STS $([ "$BASE" = 1 ] && echo oracle); do
   run "$F" E1 "z=$z" $s thr $st accounts=5000 apps_per_day=150 zipf_scale=$z rings=20
 done; done; done
 
@@ -39,12 +41,12 @@ if want E2; then
 F=$OUT/e2_escala.csv; echo "$HDR" > "$F"
 for n in 12500 25000 50000 100000 200000 400000; do
   apd=$((n * 3 / 100)); rings=$((n / 500))
-  run "$F" E2 "n=$n" 1 thr none accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings
-  for s in 1 2 3; do for st in lct poec; do
+  [ "$BASE" = 1 ] && run "$F" E2 "n=$n" 1 thr none accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings
+  for s in 1 2 3; do for st in $STS; do
     run "$F" E2 "n=$n" $s thr $st accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings
   done; done
-  for st in lct poec; do run "$F" E2 "n=$n" 1 lat $st accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings; done
-  if [ "$n" -le 25000 ]; then run "$F" E2 "n=$n" 1 thr oracle accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings; fi
+  for st in $STS; do run "$F" E2 "n=$n" 1 lat $st accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings; done
+  if [ "$BASE" = 1 ] && [ "$n" -le 25000 ]; then run "$F" E2 "n=$n" 1 thr oracle accounts=$n apps_per_day=$apd zipf_scale=0.25 rings=$rings; fi
 done
 
 fi
@@ -53,8 +55,8 @@ if want E3; then
 F=$OUT/e3_ttl.csv; echo "$HDR" > "$F"
 for ttl in het 30 90 180; do
   extra=""; [ "$ttl" != het ] && extra="uniform_ttl_days=$ttl"
-  for s in 1 2 3; do for st in lct poec; do run "$F" E3 "ttl=$ttl" $s thr $st zipf_scale=0.25 $extra; done; done
-  for st in lct poec; do run "$F" E3 "ttl=$ttl" 1 lat $st zipf_scale=0.25 $extra; done
+  for s in 1 2 3; do for st in $STS; do run "$F" E3 "ttl=$ttl" $s thr $st zipf_scale=0.25 $extra; done; done
+  for st in $STS; do run "$F" E3 "ttl=$ttl" 1 lat $st zipf_scale=0.25 $extra; done
 done
 
 fi
@@ -62,8 +64,8 @@ fi
 if want E4; then
 F=$OUT/e4_hubs.csv; echo "$HDR" > "$F"
 for z in 0 0.25 0.4 0.5 0.75 1; do
-  for s in 1 2 3; do for st in lct poec; do run "$F" E4 "z=$z" $s thr $st zipf_scale=$z; done; done
-  for st in lct poec; do run "$F" E4 "z=$z" 1 lat $st zipf_scale=$z; done
+  for s in 1 2 3; do for st in $STS; do run "$F" E4 "z=$z" $s thr $st zipf_scale=$z; done; done
+  for st in $STS; do run "$F" E4 "z=$z" 1 lat $st zipf_scale=$z; done
 done
 
 fi
@@ -71,7 +73,7 @@ fi
 if want E5; then
 F=$OUT/e5_mezcla.csv; echo "$HDR" > "$F"
 for z in 0.25 0.5; do for q in 0 0.001 0.01 0.1 1; do
-  for s in 1 2 3; do for st in lct poec; do run "$F" E5 "z=$z;q=$q" $s thr $st zipf_scale=$z q_risk=$q; done; done
+  for s in 1 2 3; do for st in $STS; do run "$F" E5 "z=$z;q=$q" $s thr $st zipf_scale=$z q_risk=$q; done; done
 done; done
 fi
 echo "listo: $OUT"

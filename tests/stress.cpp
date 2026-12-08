@@ -2,13 +2,14 @@
 // sobre la estructura evaluada y el oráculo; cualquier discrepancia aborta
 // e imprime la semilla y la secuencia mínima para reproducirla.
 //
-// Uso: stress <lct|poec> [casos=20000] [semilla_inicial=1] [ops_por_caso=300]
+// Uso: stress <lct|poec|dtree> [casos=20000] [semilla_inicial=1] [ops_por_caso=300]
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <string>
 #include <vector>
 
+#include "tce/dtree.hpp"
 #include "tce/lct_msf.hpp"
 #include "tce/oracle.hpp"
 #include "tce/poec_exp.hpp"
@@ -142,6 +143,7 @@ int main(int argc, char** argv) {
     std::printf("[%s] ", which.c_str());
     if (which == "lct") return stress<LctMsf>(cases, seed0, ops);
     if (which == "poec") return stress<PoecExp>(cases, seed0, ops);
+    if (which == "dtree") return stress<DTree>(cases, seed0, ops);
     std::fprintf(stderr, "estructura desconocida: %s\n", which.c_str());
     return 2;
 }

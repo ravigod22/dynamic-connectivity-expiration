@@ -56,6 +56,7 @@ struct SynthParams {
     double mark_delay_days = 20;
     double q_conn = 0.2;
     double q_risk = 1.0;           // probabilidad de consultar RIESGO en cada solicitud
+    double time_quantum = 0;       // > 0: redondea el instante de cada solicitud a múltiplos (s); 86400 = días
     uint64_t seed = 1;
 
     // Lee "clave=valor" (p. ej. accounts=50000 uniform_ttl_days=90).
@@ -68,7 +69,7 @@ struct SynthParams {
             {"accounts", 0}, {"days", 1}, {"apps_per_day", 2}, {"p_new", 3}, {"uniform_ttl_days", 4},
             {"rings", 5}, {"ring_size", 6}, {"ring_attrs", 7}, {"p_ring_attr", 8}, {"p_mark_ring", 9},
             {"p_mark_other", 10}, {"mark_delay_days", 11}, {"q_conn", 12}, {"seed", 13}, {"zipf_scale", 14},
-            {"p_keep", 15}, {"pool_scale", 16}, {"q_risk", 17}};
+            {"p_keep", 15}, {"pool_scale", 16}, {"q_risk", 17}, {"time_quantum", 18}};
         auto it = idx.find(k);
         if (it == idx.end()) throw std::runtime_error("parámetro desconocido: " + k);
         switch (it->second) {
@@ -90,6 +91,7 @@ struct SynthParams {
             case 15: p_keep = v; break;
             case 16: pool_scale = v; break;
             case 17: q_risk = v; break;
+            case 18: time_quantum = v; break;
         }
     }
     std::string describe() const {
@@ -97,7 +99,7 @@ struct SynthParams {
         o << "acc=" << accounts << " days=" << days << " apd=" << apps_per_day
           << " ttl=" << (uniform_ttl_days > 0 ? "unif" + std::to_string(int(uniform_ttl_days)) : "het")
           << " zipf=" << types[0].zipf_s << "/" << types[1].zipf_s << "/" << types[2].zipf_s
-          << " qr=" << q_risk << " keep=" << p_keep << " pool=" << pool_scale << " rings=" << rings << "x" << ring_size << " seed=" << seed;
+          << " qr=" << q_risk << " tq=" << time_quantum << " keep=" << p_keep << " pool=" << pool_scale << " rings=" << rings << "x" << ring_size << " seed=" << seed;
         return o.str();
     }
 };
@@ -181,7 +183,11 @@ inline Workload generate(const SynthParams& P) {
     while (true) {
         t += gap(rng);
         if (t >= t_end) break;
-        const Time now = static_cast<Time>(t);
+        Time now = static_cast<Time>(t);
+        if (P.time_quantum > 0) {
+            const Time q = static_cast<Time>(P.time_quantum);
+            now = now / q * q;
+        }
         while (!marks.empty() && marks.top().first <= now) {
             w.events.push_back({Op::Advance, 0, 0, marks.top().first});
             w.events.push_back({Op::Mark, marks.top().second, 0, 0});
