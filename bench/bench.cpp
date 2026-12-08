@@ -4,7 +4,7 @@
 // exactas deben dar el mismo checksum sobre la misma carga).
 //
 // Uso:
-//   bench <lct|poec|dtree|bic|oracle|none> [range_days=K] synth [clave=valor ...] [--latency] [--header]
+//   bench <lct|poec|dtree|hdt|bic|oracle|none> [range_days=K] synth [clave=valor ...] [--latency] [--header]
 //   bench <lct|poec|oracle> file <ruta> [--latency] [--header]
 //
 // Sin --latency se mide solo el tiempo total (throughput, sin sobrecosto de
@@ -21,6 +21,7 @@
 
 #include "tce/bic.hpp"
 #include "tce/dtree.hpp"
+#include "tce/hdt.hpp"
 #include "tce/events.hpp"
 #include "tce/lct_msf.hpp"
 #include "tce/oracle.hpp"
@@ -113,7 +114,7 @@ Stats run_bic(const Workload& w, bool latency, int range_days) {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "uso: bench <lct|poec|dtree|bic|oracle|none> synth [k=v ...] | file <ruta>  [--latency] [--header]\n");
+        std::fprintf(stderr, "uso: bench <lct|poec|dtree|hdt|bic|oracle|none> synth [k=v ...] | file <ruta>  [--latency] [--header]\n");
         return 2;
     }
     std::string which = argv[1], src = argv[2];
@@ -138,6 +139,7 @@ int main(int argc, char** argv) {
     else if (which == "poec") st = run<PoecExp>(w, latency);
     else if (which == "oracle") st = run<Oracle>(w, latency);
     else if (which == "dtree") st = run<DTree>(w, latency);
+    else if (which == "hdt") st = run<Hdt>(w, latency);
     else if (which == "bic") {
         if (range_days <= 0) { std::fprintf(stderr, "bic requiere range_days=K (y time_quantum=86400 en la carga)\n"); return 2; }
         st = run_bic(w, latency, range_days);

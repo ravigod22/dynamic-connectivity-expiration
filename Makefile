@@ -29,7 +29,7 @@ build:
 
 test: build/stress build/stress_dbg build/stress_bic
 	./build/stress_bic 20000 1 300
-	for s in lct poec dtree; do ./build/stress_dbg $$s 3000 1 200 && ./build/stress $$s 100000 1000000 300 || exit 1; done
+	for s in lct poec dtree hdt; do ./build/stress_dbg $$s 3000 1 200 && ./build/stress $$s 100000 1000000 300 || exit 1; done
 
 clean:
 	rm -rf build
