@@ -1,0 +1,13 @@
+exp,param,seed,modo,estructura,carga,vertices,eventos,ops,seg,mops_s,ins_p50,ins_p95,ins_p99,con_p50,con_p95,con_p99,risk_p50,risk_p95,risk_p99,comp_p50,comp_p99,comp_max,rss_mb,checksum,gen_seg,est_mb
+E1,z=0,1,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0/0/0 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=1",65180,286280,231079,0.0548,4.220,0,0,0,0,0,0,0,0,0,0,0,0,17.6,4d3f2eb2fce21807,0.06,6.8
+E1,z=0,2,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0/0/0 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=2",65180,285767,230685,0.0456,5.057,0,0,0,0,0,0,0,0,0,0,0,0,17.6,d82b15314741bd5f,0.02,6.8
+E1,z=0,3,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0/0/0 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=3",65180,283405,228754,0.0487,4.694,0,0,0,0,0,0,0,0,0,0,0,0,17.5,b4c98c43d4872027,0.02,6.8
+E1,z=0.25,1,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.15/0.2/0.25 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=1",65180,286280,231079,0.0457,5.055,0,0,0,0,0,0,0,0,0,0,0,0,17.6,4391de10d3993177,0.02,6.8
+E1,z=0.25,2,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.15/0.2/0.25 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=2",65180,285767,230685,0.0453,5.093,0,0,0,0,0,0,0,0,0,0,0,0,17.6,d8601fbc44768fb2,0.02,6.8
+E1,z=0.25,3,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.15/0.2/0.25 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=3",65180,283405,228754,0.0451,5.070,0,0,0,0,0,0,0,0,0,0,0,0,17.6,a93e0f237f5bb5a4,0.02,6.8
+E1,z=0.5,1,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.3/0.4/0.5 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=1",65180,286280,231079,0.0538,4.291,0,0,0,0,0,0,0,0,0,0,0,0,17.6,5c5147b3e2d55dbc,0.02,6.8
+E1,z=0.5,2,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.3/0.4/0.5 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=2",65180,285767,230685,0.0575,4.014,0,0,0,0,0,0,0,0,0,0,0,0,17.6,d589be0e08d3ee2e,0.02,6.8
+E1,z=0.5,3,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.3/0.4/0.5 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=3",65180,283405,228754,0.0529,4.327,0,0,0,0,0,0,0,0,0,0,0,0,17.6,359d1490c573323d,0.02,6.8
+E1,z=1,1,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.6/0.8/1 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=1",65180,286280,231079,0.0442,5.229,0,0,0,0,0,0,0,0,0,0,0,0,17.7,7c0faa73a4f67fea,0.02,6.9
+E1,z=1,2,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.6/0.8/1 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=2",65180,285767,230685,0.0431,5.354,0,0,0,0,0,0,0,0,0,0,0,0,17.7,006d92a8be0793b4,0.02,6.9
+E1,z=1,3,thr,dtree,"synth acc=5000 days=365 apd=150 ttl=het zipf=0.6/0.8/1 qr=1 tq=0 keep=0.9 pool=1 rings=20x15 seed=3",65180,283405,228754,0.0442,5.170,0,0,0,0,0,0,0,0,0,0,0,0,17.6,ae571fd45d38b034,0.02,6.9

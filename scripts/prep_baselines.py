@@ -110,3 +110,54 @@ if os.path.exists(p7):
         lines.append(f"{n // 1000}k & " + " & ".join(cells) + r" \\ \hline")
     write("e7.tex", lines)
 print("ok")
+
+# ---------------- E6b: error vs dispersión del TTL ----------------
+p6b = f"{R}/exp/e6b_dispersion.csv"
+if os.path.exists(p6b):
+    g = collections.defaultdict(list)
+    for r in csv.DictReader(open(p6b)):
+        g[(float(r["spread"]), r["politica"])].append(r)
+    lines = []
+    for sp in sorted({k for k, _ in g}):
+        ttl = f"{round(90 - 60 * sp)}/90/{round(90 + 90 * sp)}" if sp else "90/90/90"
+        cells = []
+        for pol in ("min", "med", "max"):
+            v = g.get((sp, pol), [])
+            if not v:
+                cells += ["--", "--"]
+                continue
+            cells += [fmt(st.median(float(x["precision"]) for x in v)), fmt(st.median(float(x["recall"]) for x in v))]
+        lines.append(f"{fmt(sp)} & {ttl} & " + " & ".join(cells) + r" \\ \hline")
+    write("e6b.tex", lines)
+    print("e6b ok")
+
+# ---------------- E9: carga adversa ----------------
+p9 = f"{R}/exp/e9_adversa.csv"
+if os.path.exists(p9):
+    rd = csv.reader(open(p9))
+    h = next(rd)
+    g, miss = collections.defaultdict(list), {}
+    for r in rd:
+        if len(r) < 10:
+            miss[(int(r[0]), r[2])] = "TO" if "TIMEOUT" in r[3] else "omit."
+            continue
+        d = dict(zip(h, r))
+        g[(int(d["L"]), d["estructura"])].append(d)
+    lines = []
+    for L in sorted({k for k, _ in list(g) + list(miss)}):
+        def med(s, c):
+            v = g.get((L, s))
+            return st.median(float(x[c]) for x in v) if v else None
+        cells = []
+        for s in ("lct", "dtree", "hdt", "poec"):
+            x = med(s, "mops_s")
+            cells.append(fmt(x, 3) if x is not None else miss.get((L, s), "--"))
+        for s in ("lct", "dtree", "hdt"):
+            x, y = med(s, "risk_p99"), med(s, "risk_p999")
+            cells.append(f"{x / 1000:.1f} / {y / 1000:.1f}" if x is not None else miss.get((L, s), "--"))
+        for s in ("lct", "dtree", "hdt"):
+            x = med(s, "adv_p99")
+            cells.append(f"{x / 1e6:.1f}" if x is not None else miss.get((L, s), "--"))
+        lines.append(f"{L // 1000}k & " + " & ".join(cells) + r" \\ \hline")
+    write("e9.tex", lines)
+    print("e9 ok")
