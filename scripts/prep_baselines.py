@@ -161,3 +161,36 @@ if os.path.exists(p9):
         lines.append(f"{L // 1000}k & " + " & ".join(cells) + r" \\ \hline")
     write("e9.tex", lines)
     print("e9 ok")
+
+# ---------------- E10: repetición secuencial ----------------
+p10 = f"{R}/exp/e10_secuencial.csv"
+if os.path.exists(p10):
+    rd = csv.reader(open(p10))
+    h = next(rd)
+    g = collections.defaultdict(list)
+    cases = []
+    for r in rd:
+        if r[0] not in cases:
+            cases.append(r[0])
+        if len(r) >= 10:
+            g[(r[0], r[2])].append(dict(zip(h, r)))
+    NAME = {"n=25000": "25k", "n=100000": "100k", "n=400000": "400k", "z=0.5": "$z=0.5$", "z=1": "$z=1$",
+            "ttl=180": "TTL 180"}
+    lines = []
+    for c in cases:
+        def med(s, col):
+            v = g.get((c, s))
+            return st.median(float(x[col]) for x in v) if v else None
+        m = {s: med(s, "mops_s") for s in ("lct", "dtree", "hdt")}
+        top = max(x for x in m.values() if x)
+        cells = [("\\textbf{%s}" % fmt(m[s]) if m[s] == top else fmt(m[s])) if m[s] else "TO" for s in m]
+        cells.append(fmt(m["dtree"] / m["lct"]) if m["dtree"] and m["lct"] else "--")
+        for s in ("lct", "dtree", "hdt"):
+            x, y = med(s, "risk_p99"), med(s, "risk_p999")
+            cells.append(f"{x / 1000:.2f} / {y / 1000:.1f}" if x is not None else "--")
+        for s in ("lct", "dtree", "hdt"):
+            x = med(s, "adv_p99")
+            cells.append(f"{x / 1e3:.1f}" if x is not None else "--")
+        lines.append(f"{NAME.get(c, c)} & " + " & ".join(cells) + r" \\ \hline")
+    write("e10.tex", lines)
+    print("e10 ok")
