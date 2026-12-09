@@ -224,3 +224,34 @@ if os.path.exists(p11):
         lines.append(f"{NAME[v]} & {comp} & " + " & ".join(cells) + r" \\ \hline")
     write("e11.tex", lines)
     print("e11 ok")
+
+# ---------------- E12: JODIE ----------------
+p12 = f"{R}/exp/e12_jodie.csv"
+if os.path.exists(p12):
+    rd = csv.reader(open(p12))
+    h = next(rd)
+    g, miss = collections.defaultdict(list), {}
+    for r in rd:
+        if len(r) < 10:
+            miss[(r[0], r[2])] = "TO"
+            continue
+        d = dict(zip(h, r))
+        g[(d["dataset"], d["estructura"])].append(d)
+    lines = []
+    for v, name in (("wikipedia", "Wikipedia"), ("reddit", "Reddit")):
+        if (v, "lct") not in g:
+            continue
+        def med(s, c):
+            x = g.get((v, s))
+            return st.median(float(y[c]) for y in x) if x else None
+        k = lambda x: f"{x / 1000:.1f}k" if x >= 1000 else f"{x:.0f}"
+        comp = f"{k(med('lct', 'comp_p50'))} / {k(med('lct', 'comp_p99'))}"
+        m = {s: med(s, "mops_s") for s in ("lct", "dtree", "hdt", "poec")}
+        top = max(x for x in m.values() if x)
+        cells = [("\\textbf{%s}" % fmt(m[s]) if m[s] == top else fmt(m[s])) if m[s] is not None else miss.get((v, s), "--")
+                 for s in m]
+        for s in ("lct", "dtree", "hdt"):
+            cells.append(f"{med(s, 'risk_p99') / 1000:.2f} / {med(s, 'risk_p999') / 1000:.2f}")
+        lines.append(f"{name} & {comp} & " + " & ".join(cells) + r" \\ \hline")
+    write("e12.tex", lines)
+    print("e12 ok")
